@@ -24,6 +24,10 @@ ENV \
 
 WORKDIR /tmp
 
+RUN \
+    echo "*** Upgrade base image packages ***" && \
+    apk upgrade --no-cache
+
 COPY root /
 COPY --from=build /usr/local/bin/webhook /usr/local/bin/webhook
 

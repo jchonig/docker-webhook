@@ -1,20 +1,21 @@
 # docker-webhook
+
 A container running [webhook](https://github.com/adnanh/webhook) based
 on [linuxserver.io](https://www.linuxserver.io/) s6 overlay based
 container.
 
 Image hosted at: `ghcr.io/jchonig/webhook`
 
-The purpose is to catch webhook posts from a git server and run g10 to
+The purpose is to catch webhook posts from a git server and run g10k to
 build puppet environments.
 
-# Usage
+## Usage
 
-## docker
+### docker
 
 ```bash
 docker create \
-  --name=webook \
+  --name=webhook \
   -e TZ=Europe/London \
   --expose 9000 \
   --restart unless-stopped \
@@ -29,7 +30,7 @@ Compatible with docker-compose v2 schemas.
 ---
 version: "3"
 services:
-  monit:
+  webhook:
     image: ghcr.io/jchonig/webhook
     container_name: webhook
     environment:
@@ -42,15 +43,15 @@ services:
     restart: unless-stopped
 ```
 
-# Parameters
+## Parameters
 
-## Ports (--expose)
+### Ports (--expose)
 
-| Volume | Function    |
-| ------ | --------    |
-| 9000   | Webook port |
+| Port | Function     |
+| ---- | --------     |
+| 9000 | Webhook port |
 
-## Environment Variables (-e)
+### Environment Variables (-e)
 
 | Env          | Function                                |
 |--------------|-----------------------------------------|
@@ -61,19 +62,40 @@ services:
 | HOOK_SECRET  | Webhook secret                          |
 | HOOK_COMMAND | Command to run when using a git webhook |
 
-## Volume Mappings (-v)
+### Volume Mappings (-v)
 
 | Volume               | Function                                 |
 | ------               | --------                                 |
 | /config              | All the config files reside here         |
 
-# Application Setup
+## Application Setup
 
-  * Environment variables can also be passed in a file named `env` in
-    the `config` directory. This file is sourced by the shell.
-  * To use a git webhook:
-    * Set `HOOK_SECRET` to the shared secret.
-    * Set `HOOK_COMMAND` to the command to run when a webhook is received.
-    * Set `HOOK_ARGS` to `-template -hooks /etc/webhook/githook.yaml.tmpl`.
-    * The webhook will run in the /config directory.  If other files
-      are needed (such as a `.ssh` directory) put it there.
+* Environment variables can also be passed in a file named `env` in
+  the `config` directory. This file is sourced by the shell.
+* To use a git webhook:
+  * Set `HOOK_SECRET` to the shared secret.
+  * Set `HOOK_COMMAND` to the command to run when a webhook is
+    received.
+  * Set `HOOK_ARGS` to
+    `-template -hooks /etc/webhook/githook.yaml.tmpl`.
+  * The webhook will run in the /config directory. If other files
+    are needed (such as a `.ssh` directory) put it there.
+
+## Updates and security
+
+* [Renovate](https://docs.renovatebot.com) opens pull requests for new
+  webhook releases, new `golang:alpine` and `lsiobase/alpine` images
+  (pinned by digest, so each rebuild of them is a pull request) and
+  GitHub Actions versions. CI builds those pull requests but doesn't
+  publish an image for Renovate's branches.
+* The weekly build only builds and pushes when the published image has
+  Alpine package updates. Run the Build and Push workflow by hand with
+  `force` to rebuild anyway.
+* Each image pushed from `main` triggers a rebuild of
+  [docker-g10k](https://github.com/jchonig/docker-g10k), which is built
+  on this image.
+* A scan runs [Trivy](https://trivy.dev) daily, and after each build
+  from `main`, on the published image, which covers the webhook
+  binary's Go modules as well as the Alpine packages, and reports
+  fixable HIGH and CRITICAL vulnerabilities in the repository's
+  Security tab. The scan fails while any are found.

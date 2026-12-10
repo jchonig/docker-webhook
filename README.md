@@ -85,6 +85,11 @@ services:
   `rsync`. Installing them at container start (for example with
   `apk add` in `/custom-cont-init.d`) fails when the container has no
   working DNS yet.
+* Scripts in `/custom-cont-init.d` run at startup, but services in
+  `/custom-services.d` don't start: the image uses s6-overlay's
+  `user-bundles.d` layout, and linuxserver's custom-services support
+  still registers them in the old location. Run extra services in
+  their own container.
 
 ## Updates and security
 

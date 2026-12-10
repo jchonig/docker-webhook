@@ -28,7 +28,7 @@ RUN \
     echo "*** Upgrade base image packages ***" && \
     apk upgrade --no-cache
 
-COPY root /
+COPY --chmod=u=rwX,go=rX root /
 COPY --from=build /usr/local/bin/webhook /usr/local/bin/webhook
 
 EXPOSE 9000

@@ -80,6 +80,11 @@ services:
     `-template -hooks /etc/webhook/githook.yaml.tmpl`.
   * The webhook will run in the /config directory. If other files
     are needed (such as a `.ssh` directory) put it there.
+* The image includes packages that hook commands commonly need:
+  `apprise`, `curl`, `flock`, `git`, `openssh-client`, `python3` and
+  `rsync`. Installing them at container start (for example with
+  `apk add` in `/custom-cont-init.d`) fails when the container has no
+  working DNS yet.
 
 ## Updates and security
 

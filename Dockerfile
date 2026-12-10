@@ -26,7 +26,16 @@ WORKDIR /tmp
 
 RUN \
     echo "*** Upgrade base image packages ***" && \
-    apk upgrade --no-cache
+    apk upgrade --no-cache && \
+    echo "*** Install packages for hook commands ***" && \
+    apk add --no-cache \
+        apprise \
+        curl \
+        flock \
+        git \
+        openssh-client \
+        python3 \
+        rsync
 
 COPY --chmod=u=rwX,go=rX root /
 COPY --from=build /usr/local/bin/webhook /usr/local/bin/webhook

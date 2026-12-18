@@ -5,6 +5,11 @@ ENV \
 	WEBHOOK_VERSION=2.8.3
 
 WORKDIR /src/
+# webhook pins github.com/go-chi/chi/v5 v5.0.12, which has
+# GHSA-rjr7-jggh-pgcp (fixed in v5.3.0), so build it with v5.3.0. The
+# build fails once a webhook release requires any other chi version:
+# when Renovate's pull request for that release fails here, remove the
+# override and check the release's own chi version.
 RUN \
     echo "*** install build packages ***" && \
     apk add --no-cache curl tar git unzip && \
@@ -13,6 +18,14 @@ RUN \
         git clone https://github.com/adnanh/webhook.git && \
         cd webhook && \
         git checkout ${WEBHOOK_VERSION} && \
+        upstream_chi=$(awk '$1 == "github.com/go-chi/chi/v5" { print $2 }' go.mod) && \
+        if [ "${upstream_chi}" != "v5.0.12" ]; then \
+            echo "webhook ${WEBHOOK_VERSION} requires chi ${upstream_chi:-(none)}, not v5.0.12: remove the chi override from the Dockerfile" >&2; \
+            exit 1; \
+        fi && \
+        go get github.com/go-chi/chi/v5@v5.3.0 && \
+        go mod tidy && \
+        go mod vendor && \
         go build -o /usr/local/bin/webhook
 
 FROM lsiobase/alpine:3.25@sha256:75fb495be405060eed0ce213616ed584540ccef08d3f386e48720b8c9a1a1ded

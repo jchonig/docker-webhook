@@ -109,3 +109,8 @@ services:
   binary's Go modules as well as the Alpine packages, and reports
   fixable HIGH and CRITICAL vulnerabilities in the repository's
   Security tab. The scan fails while any are found.
+* webhook 2.8.3 pins `github.com/go-chi/chi/v5` v5.0.12, which has
+  GHSA-rjr7-jggh-pgcp, so the Dockerfile builds it with chi v5.3.0.
+  The build fails once a webhook release requires a different chi
+  version, so Renovate's pull request for that release fails as a
+  reminder to remove the override.
